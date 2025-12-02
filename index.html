@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>入試に向けて中学英語をマスター</title>
+    
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #e8f5e9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #4caf50;
+            margin-bottom: 20px;
+        }
+
+        #question-area {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        
+        #question-text {
+            font-size: 1.2em;
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f1f8e9;
+            border-radius: 8px;
+            border-left: 5px solid #81c784;
+            font-weight: bold;
+        }
+
+        #translation-text {
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 20px;
+            padding-left: 5px;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 5px;
+            text-align: right;
+        }
+
+        /* 穴埋め問題の選択肢 */
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        /* 並べ替え問題の専用エリア */
+        #ordering-area {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background-color: #f9f9f9;
+        }
+
+        #answer-display { /* 解答エリア */
+            min-height: 40px;
+            border: 2px dashed #4caf50;
+            padding: 10px;
+            margin-bottom: 15px;
+            background-color: #ffffff;
+            border-radius: 5px;
+            text-align: left;
+        }
+
+        #word-choices { /* 選択肢エリア */
+            min-height: 40px;
+            padding: 10px 0;
+            text-align: left;
+        }
+
+        .word-button { /* 単語ボタン */
+            background-color: #c8e6c9;
+            color: #388e3c;
+            border: none;
+            padding: 8px 12px;
+            font-size: 1em;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            display: inline-block;
+            transition: background-color 0.1s;
+        }
+
+        .word-button:hover {
+            background-color: #a5d6a7;
+        }
+        
+        /* 穴埋め問題ボタンと共通スタイル */
+        .choice-button {
+            background-color: #c8e6c9;
+            color: #388e3c;
+            border: none;
+            padding: 12px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            text-align: left;
+        }
+
+        .choice-button:hover:not(:disabled), .word-button:hover:not(:disabled) {
+            background-color: #a5d6a7;
+            transform: translateY(-2px);
+        }
+
+        .choice-button:disabled, .word-button:disabled {
+            cursor: default;
+            opacity: 0.7;
+            transform: none;
+        }
+
+        .correct {
+            background-color: #66bb6a !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        .wrong {
+            background-color: #ef5350 !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        #feedback {
+            min-height: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        #next-button, #restart-button {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        #next-button:disabled {
+            background-color: #a5d6a7;
+            cursor: default;
+        }
+
+        #result-area {
+            padding: 20px;
+            border: 2px dashed #4caf50;
+            border-radius: 10px;
+        }
+        
+        #result-area h2 { 
+            font-size: 2em;
+            color: #d32f2f;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #d32f2f;
+            padding-bottom: 10px;
+        }
+
+        #score-text {
+            font-size: 1.5em;
+            color: #388e3c;
+            font-weight: bold;
+        }
+
+        #message {
+            font-size: 1.3em;
+            margin: 15px 0;
+            color: #004d40;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body> 
+    
+    <div class="container">
+        <h1>入試に向けて中学英語をマスター</h1>
+        
+        <div id="quiz-area">
+            <h2 id="question-number">Question 1</h2>
+            
+            <div id="question-area">
+                <p id="question-text">ここに問題文が表示されます。</p>
+                <p id="translation-text">（日本語訳）ここに日本語訳が表示されます。</p>
+            </div>
+
+            <div id="fillin-choices" class="choices">
+            </div>
+
+            <div id="ordering-area" class="hidden">
+                <div id="answer-display"></div>
+                <div id="word-choices"></div>
+            </div>
+
+            <p id="feedback"></p>
+            <button id="next-button" disabled>次の問題へ</button>
+        </div>
+
+        <div id="result-area" class="hidden">
+            <h2>最終結果発表！</h2> 
+            <p id="score-text">0 / 0 問 正解</p>
+            <p id="message"></p>
+            <button id="restart-button">もう一度チャレンジ！</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 問題データ (全60問) ---
+        // ※ 並べ替え問題は `words` に配列としてパーツを定義
+        const quizData = [
+            // --- 【 be動詞・現在形 】 --- (10問)
+            {
+                type: "fill-in",
+                question: "I ( ) a student.",
+                translation: "私は生徒です。",
+                choices: ["am", "is", "are", "be"],
+                answer: "am",
+                grammar: "be動詞 I"
+            },
+            {
+                type: "fill-in",
+                question: "She ( ) in Tokyo.",
+                translation: "彼女は東京にいます。",
+                choices: ["am", "is", "are", "be"],
+                answer: "is",
+                grammar: "be動詞 3人称単数"
+            },
+            {
+                type: "fill-in",
+                question: "We ( ) friends.",
+                translation: "私たちは友達です。",
+                choices: ["am", "is", "are", "be"],
+                answer: "are",
+                grammar: "be動詞 複数"
+            },
+            {
+                type: "fill-in",
+                question: "次の文を否定文にしなさい。 'He is happy.'",
+                translation: "彼は幸せです。",
+                choices: ["He not happy.", "He isn't happy.", "He doesn't be happy.", "He is not to happy."],
+                answer: "He isn't happy.",
+                grammar: "be動詞 否定文"
+            },
+            {
+                type: "fill-in",
+                question: "次の文を疑問文にしなさい。 'You are busy.'",
+                translation: "あなたは忙しいです。",
+                choices: ["Are you busy?", "You are busy?", "Do you busy?", "Is you busy?"],
+                answer: "Are you busy?",
+                grammar: "be動詞 疑問文"
+            },
+            {
+                type: "fill-in",
+                question: "This ( ) my pen.",
+                translation: "これは私のペンです。",
+                choices: ["am", "is", "are", "be"],
+                answer: "is",
+                grammar: "be動詞 This"
+            },
+            {
+                type: "fill-in",
+                question: "They ( ) teachers.",
+                translation: "彼らは先生です。",
+                choices: ["am", "is", "are", "be"],
+                answer: "are",
+                grammar: "be動詞 They"
+            },
+            {
+                type: "fill-in",
+                question: "It ( ) fine today.",
+                translation: "今日は晴れです。",
+                choices: ["am", "is", "are", "be"],
+                answer: "is",
+                grammar: "be動詞 It"
+            },
+            {
+                type: "fill-in",
+                question: "次の文を否定文にしなさい。 'I am from Osaka.'",
+                translation: "私は大阪出身です。",
+                choices: ["I not from Osaka.", "I am not from Osaka.", "I don't from Osaka.", "I am not is from Osaka."],
+                answer: "I am not from Osaka.",
+                grammar: "be動詞 否定文"
+            },
+            {
+                type: "fill-in",
+                question: "Where ( ) your bag?",
+                translation: "あなたのカバンはどこにありますか。",
+                choices: ["am", "is", "are", "be"],
+                answer: "is",
+                grammar: "be動詞 Where"
+            },
+            // --- 【 一般動詞・現在形 】 --- (10問)
+            {
+                type: "fill-in",
+                question: "I ( ) English every day.",
+                translation: "私は毎日英語を勉強します。",
+                choices: ["study", "studies", "studying", "studied"],
+                answer: "study",
+                grammar: "一般動詞 1人称"
+            },
+            {
+                type: "fill-in",
+                question: "He ( ) music.",
+                translation: "彼は音楽が好きです。",
+                choices: ["like", "likes", "liking", "liked"],
+                answer: "likes",
+                grammar: "一般動詞 3人称単数"
+            },
+            {
+                type: "fill-in",
+                question: "次の文を否定文にしなさい。 'We play soccer.'",
+                translation: "私たちはサッカーをします。",
+                choices: ["We not play soccer.", "We don't play soccer.", "We doesn't play soccer.", "We are not play soccer."],
+                answer: "We don't play soccer.",
+                grammar: "一般動詞 否定文"
+            },
+            {
+                type: "fill-in",
+                question: "次の文を疑問文にしなさい。 'You eat breakfast.'",
+                translation: "あなたは朝食を食べます。",
+                choices: ["Are you eat breakfast?", "Do you eat breakfast?", "Does you eat breakfast?", "You do eat breakfast?"],
+                answer: "Do you eat breakfast?",
+                grammar: "一般動詞 疑問文"
+            },
+            {
+                type: "fill-in",
+                question: "She ( ) a dog.",
+                translation: "彼女は犬を飼っています。",
+                choices: ["have", "has", "is having", "having"],
+                answer: "has",
+                grammar: "一般動詞 have 3人称単数"
+            },
+            {
+                type: "fill-in",
+                question: "次の文を疑問文にしなさい。 'Ken watches TV.'",
+                translation: "ケンはテレビを見ます。",
+                choices: ["Do Ken watch TV?", "Does Ken watch TV?", "Ken watches TV?", "Is Ken watch TV?"],
+                answer: "Does Ken watch TV?",
+                grammar: "一般動詞 疑問文 3人称単数"
+            },
+            {
+                type: "fill-in",
+                question: "They ( ) to school.",
+                translation: "彼らは学校へ行きます。",
+                choices: ["go", "goes", "going", "went"],
+                answer: "go",
+                grammar: "一般動詞 複数"
+            },
+            {
+                type: "fill-in",
+                question: "次の文を否定文にしなさい。 'My mother cooks well.'",
+                translation: "私の母は料理が上手です。",
+                choices: ["My mother not cooks well.", "My mother doesn't cook well.", "My mother don't cook well.", "My mother is not cook well."],
+                answer: "My mother doesn't cook well.",
+                grammar: "一般動詞 否定文 3人称単数"
+            },
+            {
+                type: "fill-in",
+                question: "What ( ) you usually do?",
+                translation: "あなたは普段何をしますか。",
+                choices: ["is", "does", "do", "are"],
+                answer: "do",
+                grammar: "一般動詞 疑問詞"
+            },
+            {
+                type: "fill-in",
+                question: "When ( ) the concert start?",
+                translation: "そのコンサートはいつ始まりますか。",
+                choices: ["do", "does", "is", "are"],
+                answer: "does",
+                grammar: "一般動詞 疑問詞"
+            },
+            // --- 【 過去形・過去進行形 】 --- (10問)
+            {
+                type: "fill-in",
+                question: "I ( ) TV yesterday.",
+                translation: "私は昨日テレビを見ました。",
+                choices: ["watch", "watches", "watched", "watching"],
+                answer: "watched",
+                grammar: "過去形 規則動詞"
+            },
+            {
+                type: "fill-in",
+                question: "She ( ) to Kyoto last week.",
+                translation: "彼女は先週、京都へ行きました。",
+                choices: ["go", "goes", "went", "going"],
+                answer: "went",
+                grammar: "過去形 不規則動詞"
+            },
+            {
+                type: "fill-in",
+                question: "次の文を否定文にしなさい。 'We ate lunch.'",
+                translation: "私たちは昼食を食べました。",
+                choices: ["We didn't eat lunch.", "We don't eat lunch.", "We wasn't eat lunch.", "We not ate lunch."],
+                answer: "We didn't eat lunch.",
+                grammar: "過去形 否定文"
+            },
+            {
+                type: "fill-in",
+                question: "次の文を疑問文にしなさい。 'He bought a new car.'",
+                translation: "彼は新しい車を買いました。",
+                choices: ["Did he buy a new car?", "Does he buy a new car?", "He bought a new car?", "Is he buy a new car?"],
+                answer: "Did he buy a new car?",
+                grammar: "過去形 疑問文"
+            },
+            {
+                type: "fill-in",
+                question: "They ( ) happy then.",
+                translation: "その時、彼らは幸せでした。",
+                choices: ["is", "are", "was", "were"],
+                answer: "were",
+                grammar: "be動詞 過去形 複数"
+            },
+            {
+                type: "fill-in",
+                question: "I ( ) studying at eight yesterday.",
+                translation: "私は昨日8時に勉強していました。",
+                choices: ["am", "is", "was", "were"],
+                answer: "was",
+                grammar: "過去進行形 I"
+            },
+            {
+                type: "fill-in",
+                question: "次の文を否定文にしなさい。 'She was reading a book.'",
+                translation: "彼女は本を読んでいました。",
+                choices: ["She not reading a book.", "She wasn't reading a book.", "She didn't reading a book.", "She wasn't read a book."],
+                answer: "She wasn't reading a book.",
+                grammar: "過去進行形 否定文"
+            },
+            {
+                type: "fill-in",
+                question: "We ( ) swimming then.",
+                translation: "その時、私たちは泳いでいました。",
+                choices: ["was", "were", "are", "is"],
+                answer: "were",
+                grammar: "過去進行形 複数"
+            },
+            {
+                type: "fill-in",
+                question: "My father ( ) come home late.",
+                translation: "私の父は家に遅く帰りました。",
+                choices: ["did", "do", "does", "was"],
+                answer: "did",
+                grammar: "過去形 否定文の助動詞 (※did notが省略されている)"
+            },
+            {
+                type: "fill-in",
+                question: "Where ( ) you born?",
+                translation: "あなたはどこで生まれましたか。",
+                choices: ["is", "are", "was", "were"],
+                answer: "were",
+                grammar: "be born"
+            },
+            // --- 【 助動詞・代名詞 】 --- (10問)
+            {
+                type: "fill-in",
+                question: "I ( ) speak English well.",
+                translation: "私は英語を上手に話すことができます。",
+                choices: ["am", "can", "do", "is"],
+                answer: "can",
+                grammar: "助動詞 can"
+            },
+            {
+                type: "fill-in",
+                question: "次の文を否定文にしなさい。 'She can swim.'",
+                translation: "彼女は泳ぐことができます。",
+                choices: ["She can't swim.", "She doesn't can swim.", "She is not can swim.", "She not can swim."],
+                answer: "She can't swim.",
+                grammar: "助動詞 can 否定文"
+            },
+            {
+                type: "fill-in",
+                question: "This is ( ) bag.",
+                translation: "これは私のカバンです。",
+                choices: ["I", "my", "me", "mine"],
+                answer: "my",
+                grammar: "所有格"
+            },
+            {
+                type: "fill-in",
+                question: "That is ( ).",
+                translation: "あれはあなたのものです。",
+                choices: ["you", "your", "yours", "she"],
+                answer: "yours",
+                grammar: "所有代名詞"
+            },
+            {
+                type: "fill-in",
+                question: "次の文を疑問文にしなさい。 'You can help me.'",
+                translation: "あなたは私を助けることができます。",
+                choices: ["Do you help me?", "Are you help me?", "Can you help me?", "You can help me?"],
+                answer: "Can you help me?",
+                grammar: "助動詞 can 疑問文"
+            },
+            {
+                type: "fill-in",
+                question: "Please give ( ) the book.",
+                translation: "私にその本をください。",
+                choices: ["I", "my", "me", "mine"],
+                answer: "me",
+                grammar: "目的格"
+            },
+            {
+                type: "fill-in",
+                question: "I want to see ( ).",
+                translation: "私は彼女に会いたいです。",
+                choices: ["she", "her", "hers", "his"],
+                answer: "her",
+                grammar: "目的格 her"
+            },
+            {
+                type: "fill-in",
+                question: "This book is ( ).",
+                translation: "この本は彼（のもの）です。",
+                choices: ["he", "him", "his", "hims"],
+                answer: "his",
+                grammar: "所有代名詞 his"
+            },
+            {
+                type: "fill-in",
+                question: "We ( ) study English.",
+                translation: "私たちは英語を勉強しなければなりません。",
+                choices: ["do", "must", "is", "are"],
+                answer: "must",
+                grammar: "助動詞 must"
+            },
+            {
+                type: "fill-in",
+                question: "You ( ) not run in the hall.",
+                translation: "あなたはホールで走ってはいけません。",
+                choices: ["can", "do", "must", "may"],
+                answer: "must",
+                grammar: "助動詞 must not"
+            },
+            // --- 【 不定詞・比較・命令文など 】 --- (10問)
+            {
+                type: "fill-in",
+                question: "I want ( ) the movie.",
+                translation: "私はその映画を見たいです。",
+                choices: ["see", "seeing", "to see", "sees"],
+                answer: "to see",
+                grammar: "不定詞 (名詞的用法)"
+            },
+            {
+                type: "fill-in",
+                question: "I like books ( ) read.",
+                translation: "私は読むための本が好きです。",
+                choices: ["to", "for", "in", "with"],
+                answer: "to",
+                grammar: "不定詞 (形容詞的用法)"
+            },
+            {
+                type: "fill-in",
+                question: "He is ( ) than I.",
+                translation: "彼は私よりも背が高いです。",
+                choices: ["tall", "taller", "the tallest", "as tall"],
+                answer: "taller",
+                grammar: "比較級"
+            },
+            {
+                type: "fill-in",
+                question: "Ken is as tall ( ) his brother.",
+                translation: "ケンは彼の兄（弟）と同じくらい背が高いです。",
+                choices: ["than", "as", "like", "to"],
+                answer: "as",
+                grammar: "as 〜 as"
+            },
+            {
+                type: "fill-in",
+                question: "This is the ( ) picture of all.",
+                translation: "これはすべての中で最も大きな写真です。",
+                choices: ["big", "bigger", "biggest", "many"],
+                answer: "biggest",
+                grammar: "最上級"
+            },
+            {
+                type: "fill-in",
+                question: "( ) the door.",
+                translation: "ドアを開けなさい。",
+                choices: ["Open", "Opens", "Opening", "To open"],
+                answer: "Open",
+                grammar: "命令文"
+            },
+            {
+                type: "fill-in",
+                question: "( ) study hard.",
+                translation: "一生懸命勉強しましょう。",
+                choices: ["We", "Let's", "I", "He"],
+                answer: "Let's",
+                grammar: "Let's"
+            },
+            {
+                type: "fill-in",
+                question: "She runs ( ) than me.",
+                translation: "彼女は私よりも速く走ります。",
+                choices: ["fast", "faster", "fastest", "as fast"],
+                answer: "faster",
+                grammar: "比較級 (副詞)"
+            },
+            {
+                type: "fill-in",
+                question: "I have two books ( ) read.",
+                translation: "私は読むべき本を2冊持っています。",
+                choices: ["for", "with", "to", "in"],
+                answer: "to",
+                grammar: "不定詞 (形容詞的用法)"
+            },
+            {
+                type: "fill-in",
+                question: "The boy is ( ) the two.",
+                translation: "その男の子は2人のうちで背が高い方です。",
+                choices: ["tall", "taller", "the taller", "the tallest"],
+                answer: "the taller",
+                grammar: "the 比較級 (of the two)"
+            },
+            // --- 【 並べ替え問題 】 --- (10問)
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、意味の通る文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ She / is / a / student / . ]</span>",
+                translation: "彼女は生徒です。",
+                words: ["She", "is", "a", "student", "."], // 全ての単語を配列で定義
+                answer: "She is a student .", // 正解文（単語間はスペースで結合）
+                grammar: "並べ替え (S + be + C)"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、意味の通る文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ children / are / playing / in / the / park / . ]</span>",
+                translation: "子供たちは公園で遊んでいます。",
+                words: ["The", "children", "are", "playing", "in", "the", "park", "."],
+                answer: "The children are playing in the park .",
+                grammar: "並べ替え (現在進行形)"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、意味の通る文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ Did / he / buy / a / new / book / yesterday / ? ]</span>",
+                translation: "彼は昨日、新しい本を買いましたか。",
+                words: ["Did", "he", "buy", "a", "new", "book", "yesterday", "?"],
+                answer: "Did he buy a new book yesterday ?",
+                grammar: "並べ替え (過去形疑問文)"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、意味の通る文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ We / must / listen / to / music / . ]</span>",
+                translation: "私たちは音楽を聴かなければなりません。",
+                words: ["We", "must", "listen", "to", "music", "."],
+                answer: "We must listen to music .",
+                grammar: "並べ替え (助動詞 must)"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、意味の通る文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ This / book / is / easy / to / read / . ]</span>",
+                translation: "この本は読むのが簡単です。",
+                words: ["This", "book", "is", "easy", "to", "read", "."],
+                answer: "This book is easy to read .",
+                grammar: "並べ替え (不定詞：形容詞的用法)"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、意味の通る文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ Ken / is / older / than / Mike / . ]</span>",
+                translation: "ケンはマイクより年上です。",
+                words: ["Ken", "is", "older", "than", "Mike", "."],
+                answer: "Ken is older than Mike .",
+                grammar: "並べ替え (比較級)"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、意味の通る文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ I / want / to / eat / lunch / . ]</span>",
+                translation: "私は昼食を食べたいです。",
+                words: ["I", "want", "to", "eat", "lunch", "."],
+                answer: "I want to eat lunch .",
+                grammar: "並べ替え (不定詞：名詞的用法)"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、意味の通る文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ Please / open / the / window / . ]</span>",
+                translation: "どうか窓を開けてください。",
+                words: ["Please", "open", "the", "window", "."],
+                answer: "Please open the window .",
+                grammar: "並べ替え (丁寧な命令文)"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、意味の通る文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ Can / you / speak / Japanese / well / ? ]</span>",
+                translation: "あなたは日本語を上手に話せますか。",
+                words: ["Can", "you", "speak", "Japanese", "well", "?"],
+                answer: "Can you speak Japanese well ?",
+                grammar: "並べ替え (助動詞 can 疑問文)"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、意味の通る文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ I / do / not / like / fish / . ]</span>",
+                translation: "私は魚が好きではありません。",
+                words: ["I", "do", "not", "like", "fish", "."],
+                answer: "I do not like fish .",
+                grammar: "並べ替え (一般動詞 否定文)"
+            },
+        ];
+
+        // ランダムに並べ替える関数
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // --- 2. DOM要素の取得と初期設定 ---
+        const quizArea = document.getElementById('quiz-area');
+        const resultArea = document.getElementById('result-area');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const translationTextEl = document.getElementById('translation-text');
+        const fillinChoicesEl = document.getElementById('fillin-choices'); // 穴埋め用
+        const orderingArea = document.getElementById('ordering-area');     // 並べ替え用コンテナ
+        const answerDisplay = document.getElementById('answer-display');   // 並べ替え 解答表示エリア
+        const wordChoices = document.getElementById('word-choices');       // 並べ替え 単語選択肢エリア
+        const nextButton = document.getElementById('next-button');
+        const feedbackEl = document.getElementById('feedback');
+        const scoreTextEl = document.getElementById('score-text');
+        const messageEl = document.getElementById('message');
+        const restartButton = document.getElementById('restart-button');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let shuffledQuizData = [];
+
+        // --- 3. クイズの初期化 ---
+        function startQuiz() {
+            shuffledQuizData = [...quizData]; 
+            shuffle(shuffledQuizData);
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            quizArea.classList.remove('hidden');
+            resultArea.classList.add('hidden');
+            nextButton.textContent = '次の問題へ';
+            loadQuestion();
+        }
+
+        // --- 4. 問題の表示 ---
+        function loadQuestion() {
+            resetState();
+            if (currentQuestionIndex < shuffledQuizData.length) {
+                const currentQuiz = shuffledQuizData[currentQuestionIndex];
+                
+                questionNumberEl.textContent = `Question ${currentQuestionIndex + 1} / ${shuffledQuizData.length}`;
+                translationTextEl.innerHTML = `（日本語訳）${currentQuiz.translation}<br>`;
+
+                // 質問タイプに応じて表示を切り替え
+                if (currentQuiz.type === "fill-in") {
+                    // 穴埋め問題
+                    orderingArea.classList.add('hidden');
+                    fillinChoicesEl.classList.remove('hidden');
+
+                    questionTextEl.innerHTML = `次の **( )** に当てはまる語句を選びなさい。<br><br>**'${currentQuiz.question}'**`;
+                    
+                    // 選択肢を生成（ロジックは従来通り）
+                    const choices = [...currentQuiz.choices];
+                    shuffle(choices);
+
+                    choices.forEach(choice => {
+                        const button = document.createElement('button');
+                        button.textContent = choice;
+                        button.classList.add('choice-button');
+                        button.addEventListener('click', () => selectFillInAnswer(button, choice, currentQuiz.answer, currentQuiz.grammar));
+                        fillinChoicesEl.appendChild(button);
+                    });
+                } else if (currentQuiz.type === "ordering") {
+                    // 並べ替え問題
+                    fillinChoicesEl.classList.add('hidden');
+                    orderingArea.classList.remove('hidden');
+
+                    questionTextEl.innerHTML = currentQuiz.question;
+
+                    // 単語選択肢を生成
+                    const words = [...currentQuiz.words];
+                    shuffle(words);
+
+                    words.forEach((word, index) => {
+                        const button = createWordButton(word, index, 'choice');
+                        wordChoices.appendChild(button);
+                    });
+                }
+            } else {
+                showResult();
+            }
+        }
+
+        // --- 5. 状態のリセット（次の問題の準備） ---
+        function resetState() {
+            nextButton.disabled = true;
+            feedbackEl.textContent = '';
+            
+            // 穴埋め用選択肢のリセット
+            while (fillinChoicesEl.firstChild) {
+                fillinChoicesEl.removeChild(fillinChoicesEl.firstChild);
+            }
+            
+            // 並べ替え用エリアのリセット
+            while (answerDisplay.firstChild) {
+                answerDisplay.removeChild(answerDisplay.firstChild);
+            }
+            while (wordChoices.firstChild) {
+                wordChoices.removeChild(wordChoices.firstChild);
+            }
+        }
+
+        // --- 6. 穴埋め問題の選択肢がクリックされたときの処理 ---
+        function selectFillInAnswer(selectedButton, selectedChoice, correctAnswer, grammar) {
+            const isCorrect = selectedChoice === correctAnswer;
+            checkAnswer(isCorrect, selectedButton, correctAnswer, grammar);
+
+            // 穴埋め問題特有の処理：全てのボタンを無効化
+            Array.from(fillinChoicesEl.children).forEach(button => {
+                button.disabled = true;
+                if (button.textContent === correctAnswer) {
+                    button.classList.add('correct');
+                }
+            });
+        }
+        
+        // --- 7. 並べ替え問題：単語ボタン生成 ---
+        function createWordButton(word, index, location) {
+            const button = document.createElement('button');
+            button.textContent = word;
+            button.classList.add('word-button');
+            button.setAttribute('data-word', word);
+            button.setAttribute('data-index', index); // 元のインデックス
+            
+            if (location === 'choice') {
+                // 選択肢エリアのボタン：クリックで解答エリアへ移動
+                button.addEventListener('click', () => moveWordToAnswer(button));
+            } else {
+                // 解答エリアのボタン：クリックで選択肢エリアへ戻す
+                button.addEventListener('click', () => moveWordToChoices(button));
+            }
+            return button;
+        }
+
+        // --- 8. 並べ替え問題：解答エリアへ移動 ---
+        function moveWordToAnswer(button) {
+            // イベントリスナーを解除/再設定して移動先の動作に変える
+            button.removeEventListener('click', moveWordToAnswer);
+            button.addEventListener('click', moveWordToChoices);
+            answerDisplay.appendChild(button);
+            
+            // 解答が揃ったら判定を有効化
+            const currentQuiz = shuffledQuizData[currentQuestionIndex];
+            if (answerDisplay.children.length === currentQuiz.words.length) {
+                nextButton.disabled = false;
+            }
+        }
+        
+        // --- 9. 並べ替え問題：選択肢エリアへ戻す ---
+        function moveWordToChoices(button) {
+            // イベントリスナーを解除/再設定して移動先の動作に変える
+            button.removeEventListener('click', moveWordToChoices);
+            button.addEventListener('click', moveWordToAnswer);
+            wordChoices.appendChild(button);
+            nextButton.disabled = true;
+            
+            // フィードバックエリアをクリア（やり直しできるように）
+            feedbackEl.textContent = '';
+        }
+
+        // --- 10. 正誤判定の共通ロジック ---
+        function checkAnswer(isCorrect, selectedButton, correctAnswer, grammar) {
+            if (isCorrect) {
+                score++;
+                feedbackEl.textContent = '✅ 正解！';
+                if(selectedButton) selectedButton.classList.add('correct');
+            } else {
+                feedbackEl.innerHTML = `❌ 不正解... (文法：${grammar})<br>正解は「${correctAnswer}」です。`;
+                if(selectedButton) selectedButton.classList.add('wrong');
+            }
+            nextButton.disabled = false;
+        }
+
+        // --- 11. 次の問題へボタンが押されたときの処理 ---
+        nextButton.addEventListener('click', () => {
+            const currentQuiz = shuffledQuizData[currentQuestionIndex];
+            
+            // 並べ替え問題の場合の最終判定
+            if (currentQuiz.type === "ordering" && answerDisplay.children.length === currentQuiz.words.length) {
+                
+                // 既に判定が終わっているかチェックし、終わっていたら次の問題へ進む
+                if (feedbackEl.textContent.includes('正解') || feedbackEl.textContent.includes('不正解')) {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < shuffledQuizData.length) {
+                        loadQuestion();
+                    } else {
+                        showResult();
+                    }
+                    return; // 処理を終了
+                }
+
+                // --- 判定を実行 ---
+                let userAnswer = '';
+                Array.from(answerDisplay.children).forEach(button => {
+                    userAnswer += button.textContent + ' ';
+                });
+                userAnswer = userAnswer.trim();
+
+                const isCorrect = userAnswer === currentQuiz.answer;
+                
+                // 判定結果を表示
+                checkAnswer(isCorrect, null, currentQuiz.answer, currentQuiz.grammar);
+                
+                // 判定後、すべてのボタンを無効化
+                Array.from(answerDisplay.children).forEach(button => button.disabled = true);
+                Array.from(wordChoices.children).forEach(button => button.disabled = true);
+                
+                // 不正解の場合、正解の並び順をフィードバックエリアに表示
+                if (!isCorrect) {
+                    const correctWords = currentQuiz.answer.split(' ');
+                    const correctDisplay = document.createElement('p');
+                    correctDisplay.innerHTML = '<br><strong>正しい並び順:</strong> ';
+                    correctWords.forEach(word => {
+                        const correctButton = document.createElement('button');
+                        correctButton.textContent = word;
+                        correctButton.classList.add('word-button', 'correct');
+                        correctButton.disabled = true;
+                        correctDisplay.appendChild(correctButton);
+                    });
+                    feedbackEl.appendChild(correctDisplay);
+                }
+                
+                // 判定が終わったので、ボタンを「次の問題へ」として次のクリックで進行可能にする
+                nextButton.textContent = '次の問題へ';
+                
+            } else {
+                // 穴埋め問題、または判定後の並べ替え問題の場合に次の処理へ進む
+                currentQuestionIndex++;
+                if (currentQuestionIndex < shuffledQuizData.length) {
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }
+        });
+
+        // --- 12. 結果の表示 (最後の問題が終わった後に実行される) ---
+        function showResult() {
+            quizArea.classList.add('hidden');
+            resultArea.classList.remove('hidden');
+
+            const totalQuestions = shuffledQuizData.length;
+            
+            scoreTextEl.textContent = `${score} / ${totalQuestions} 問 正解`;
+            
+            const percentage = (score / totalQuestions) * 100;
+
+            let message = '';
+            if (percentage === 100) {
+                message = '💯 満点おめでとう！文法は完璧だね！ 🏆';
+            } else if (percentage >= 80) {
+                message = '✨ 素晴らしい成績！苦手な分野を少し復習すれば完璧！ 🚀';
+            } else if (percentage >= 60) {
+                message = '👍 よく頑張りました！間違いやすい動詞や時制を重点的に復習しよう！ 💪';
+            } else {
+                message = '📚 もう少し頑張ろう！基礎からしっかり見直して、もう一度チャレンジだ！ 💡';
+            }
+            messageEl.textContent = message;
+        }
+
+        // --- 13. もう一度チャレンジボタンが押されたときの処理 ---
+        restartButton.addEventListener('click', startQuiz);
+
+        // 最初の起動
+        startQuiz(); 
+    </script>
+</body>
+</html>
